@@ -1,0 +1,20 @@
+{
+  // GitHub Codespaces: the course environment in a browser, without the Windows certificate check and WSL.
+  // Codespaces puts its own GITHUB_TOKEN into the terminal. adk web reads .env over it; uvicorn --env-file
+  // and scripts/doctor.py do not: run them as `env -u GITHUB_TOKEN ...` (README, «Быстрый путь: GitHub Codespaces»).
+  "name": "qa-assistant-course",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "[ -f .env ] || cp .env.example .env; pip install -e '.[dev]' -c constraints.txt",
+  "forwardPorts": [8080, 8000],
+  "portsAttributes": {
+    "8080": { "label": "adk web / assistant" },
+    "8000": { "label": "shoplite" }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}
