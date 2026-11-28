@@ -52,6 +52,8 @@ git push -u origin m01            # пулл-реквест m01 → m01-start в
 
 Для модуля 1 нужны Python 3.11+ и аккаунт GitHub. Docker и Node.js 24 понадобятся в полном курсе, с модулей 3 и 4, в модуле 1 их можно не ставить.
 
+Ставить окружение на свою машину не обязательно: его можно открыть в браузере, в GitHub Codespaces (раздел «Быстрый путь: GitHub Codespaces» ниже). Тогда проверка для Windows ниже вам не нужна.
+
 **На Windows сначала одна проверка.** Выполните `python -c "import ssl; ssl.create_default_context()"`. Если команда упала с `[ASN1] nested asn1 error` или `cadata does not contain a certificate`, Python на этом компьютере не может прочитать хранилище сертификатов Windows, и курс в обычном окружении Windows не пойдёт. Тогда сразу переходите в WSL 2 и клонируйте форк уже туда: почему так и как устроить окружение, написано в конце раздела «Окружение». Если команда ничего не вывела, всё в порядке.
 
 На Windows команды удобнее всего запускать в Git Bash: он ставится вместе с Git for Windows, и команды из README работают как есть, кроме активации окружения: в Git Bash это `. .venv/Scripts/activate`. В PowerShell: `Copy-Item .env.example .env` вместо `cp`, `.venv\Scripts\Activate.ps1` для окружения, а переменную перед командой задают так: `$env:SESSION_TOKEN_BUDGET = "50000"; adk web --port 8080 assistant/agents`.
@@ -77,6 +79,14 @@ git push -u origin m01            # пулл-реквест m01 → m01-start в
 Ключ создаётся в консоли Claude: [platform.claude.com](https://platform.claude.com/settings/keys). API доступен не во всех странах: проверьте свою по [списку](https://www.anthropic.com/supported-countries) до пополнения баланса. Бесплатного уровня у API нет: пополните баланс на несколько долларов, на весь курс этого хватит с запасом (раздел «Сколько стоит модель»).
 
 Если API Claude в вашей стране недоступен или им нечем оплатить, ключ Claude не нужен. Курс проходится и на других моделях: вживую мы проверили Gemini и DeepSeek, Gemma и Kimi через Ollama Cloud. Какую переменную поставить и что показали замеры, описано в [docs/models.md](docs/models.md).
+
+### Быстрый путь: GitHub Codespaces
+
+Codespaces открывает окружение курса прямо в браузере. Python 3.12, Node.js 24 и Docker там уже стоят, а проверка сертификатов Windows и WSL не нужны. Откройте форк на GitHub и нажмите Code → Codespaces → Create codespace on `<ветка>`. При создании Codespace сам выполнит `pip install -e ".[dev]" -c constraints.txt` и создаст `.env` из `.env.example`, если его ещё нет. Описание окружения лежит в `.devcontainer/devcontainer.json`. Дальше заполните `.env`, как в разделе «Окружение» ниже. Порт 8080 Codespaces пробрасывает сам: `adk web` откроется по ссылке на вкладке Ports.
+
+Одна особенность. Codespaces задаёт в терминале свою переменную `GITHUB_TOKEN`, токен самого Codespace. `adk web` читает `.env` поверх окружения, ему это не мешает. А `uvicorn --env-file .env` и `scripts/doctor.py` берут значение из окружения, и токен Codespace перекроет ваш. Запускайте их так: `env -u GITHUB_TOKEN python scripts/doctor.py` и `env -u GITHUB_TOKEN uvicorn --env-file .env assistant.app:app --port 8080`. Хватит ли для модуля 1 самого токена Codespace, мы не проверяли: выпустите свой, как в разделе «Форк и токен GitHub».
+
+Бесплатная машина Codespaces с двумя ядрами подходит для модулей 1 и 2. С модуля 3 агенты запускают Chromium, с модуля 4 ещё и прогоны Playwright, и на двух ядрах это медленно. Насколько, мы не замеряли. Остаток бесплатных часов GitHub показывает в Settings → Billing.
 
 ### Окружение
 
