@@ -26,4 +26,9 @@ include = ["assistant*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+filterwarnings = [
+    # google-adk 2.15: AgentTool hands plugins to its own nested Runner, which is deprecated in ADK itself.
+    # Our code passes plugins through App (tests/helpers/runner.py); remove this line once ADK fixes it.
+    "ignore:The `plugins` argument is deprecated:DeprecationWarning",
+]
 asyncio_default_fixture_loop_scope = "function"
