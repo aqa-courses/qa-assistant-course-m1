@@ -174,6 +174,9 @@ def check_model(env: dict[str, str]) -> None:
 def check_github(env: dict[str, str]) -> None:
     print("Форк и токен GitHub")
     repo, token = env.get("GITHUB_REPO", ""), env.get("GITHUB_TOKEN", "")
+    if os.environ.get("CODESPACES") == "true" and os.environ.get("GITHUB_TOKEN"):
+        warn("GITHUB_TOKEN задан самим Codespaces и перекрывает токен из .env: проверяется токен Codespace. "
+             "Ваш проверит env -u GITHUB_TOKEN python scripts/doctor.py (README, «Быстрый путь: GitHub Codespaces»)")
     if not repo or repo.startswith("owner/") or "/" not in repo:
         fail("GITHUB_REPO не задан: <ваш логин>/<ваш форк>")
         return
