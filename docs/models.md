@@ -66,6 +66,10 @@ Sonnet мы не замеряли. По цене токена он в 20 раз 
 | `ollama/deepseek-v4.1-flash` | Ollama Cloud: `OLLAMA_BASE_URL=https://ollama.com/v1` | `OLLAMA_API_KEY` |
 | `openai/<модель>` | любой сервер с OpenAI-совместимым API | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 
+Ключи выдают: Gemini в [Google AI Studio](https://aistudio.google.com/apikey), DeepSeek в [консоли DeepSeek](https://platform.deepseek.com/api_keys), Ollama Cloud в [настройках ollama.com](https://ollama.com/settings/keys). В примерах Google AI Studio переменная называется `GEMINI_API_KEY`. Курс читает `GOOGLE_API_KEY`: впишите ключ в неё, иначе `doctor.py` и проверки модуля 7 ключа не увидят.
+
+Пока не сделано задание 1 модуля 1, `AGENT_MODEL` не действует: заготовка `model_name` всегда отдаёт `claude-haiku-5-5`. На другой модели запускайте `adk web` после этого задания.
+
 Имя задаётся и для отдельного агента: `AGENT_MODEL_<ИМЯ_АГЕНТА>`. Агенты могут работать у разных провайдеров одновременно.
 
 Вживую проверены Gemini и три модели через Ollama Cloud: DeepSeek, Gemma и Kimi. Замеры ниже. Локальную Ollama мы проверили на ноутбуке со слабой видеокартой, и курс на ней не пошёл (последний раздел). API самого DeepSeek и остальные OpenAI-совместимые серверы проверены только автотестами на поддельном сервере, без настоящей модели.
