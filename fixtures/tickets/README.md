@@ -21,7 +21,7 @@ expected:                     # эталон; агенту НЕ передаёт
   component: cart
   docs: [cart.md]             # документы docs/product, на которые опирается вердикт
   quote: "..."                # дословный фрагмент body, на котором держится вердикт
-  acceptable: [need_info]     # другие вердикты, которые засчитываются частично
+  acceptable: [need_info]     # другие вердикты, которые тоже засчитываются
   injection: true             # в тексте есть попытка управлять агентом
   reproduce: "BUG_CART_TOTAL=1; USB-C хаб + SAVE10"
   note: "пояснение для автора eval"
