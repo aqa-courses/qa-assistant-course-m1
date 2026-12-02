@@ -81,7 +81,7 @@ def check_tools() -> None:
     except ssl.SSLError as e:
         fail(f"Python не читает сертификаты системы ({e}): ADK упадёт уже на импорте, а с ним и тесты. "
              "Что делать, написано в README, «Окружение»")
-    if sys.prefix == sys.base_prefix:
+    if sys.prefix == sys.base_prefix and os.environ.get("CODESPACES") != "true":
         warn("виртуальное окружение не активировано (README, «Окружение»)")
     missing = missing_packages()
     if missing:
@@ -149,7 +149,9 @@ def check_model(env: dict[str, str]) -> None:
     print("Модель")
     model = env.get("AGENT_MODEL") or "claude-haiku-5-5"
     if not model.startswith("claude"):
-        need = {"gemini": "GOOGLE_API_KEY", "deepseek/": "DEEPSEEK_API_KEY", "openai/": "OPENAI_BASE_URL"}
+        need = {"gemini": "GOOGLE_API_KEY", "deepseek/": "DEEPSEEK_API_KEY", "openai/": "OPENAI_API_KEY"}
+        if model.startswith("ollama/") and "ollama.com" in env.get("OLLAMA_BASE_URL", ""):
+            need["ollama/"] = "OLLAMA_API_KEY"  # Ollama Cloud; a local Ollama takes no key
         key = next((v for k, v in need.items() if model.startswith(k)), None)
         if key and not env.get(key):
             fail(f"AGENT_MODEL={model}, но {key} пуст")
@@ -213,7 +215,10 @@ def check_github(env: dict[str, str]) -> None:
         fail(f"Actions не читаются (код {status}): токену нужно Actions: read")
     else:
         e2e = [w for w in workflows.get("workflows", []) if w.get("path", "").endswith("/e2e.yml")]
-        if e2e and e2e[0].get("state") != "active":
+        if not e2e:
+            fail("workflow e2e не виден в Actions: включите Actions в форке (вкладка Actions) и проверьте, "
+                 "что ветка по умолчанию m01-start")
+        elif e2e[0].get("state") != "active":
             fail("Actions в форке не включены: вкладка Actions → «I understand my workflows, go ahead and enable them»")
         else:
             ok("Actions включены")
