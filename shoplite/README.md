@@ -31,6 +31,8 @@ uvicorn app.main:app --port 8000
 curl -X POST localhost:8000/__chaos -H 'Content-Type: application/json' -d '{"ui_version": 2}'
 ```
 
+В PowerShell: `Invoke-RestMethod -Method Post http://localhost:8000/__chaos -ContentType 'application/json' -Body '{"ui_version": 2}'`.
+
 | Переменная | Поле в `/__chaos` | Что ломает | Класс причины в разборе падений (RCA, модуль 5) |
 |---|---|---|---|
 | `UI_VERSION=2` | `ui_version` | переименованы атрибуты `data-test`, корзина свёрстана карточками | `ui_change` |
