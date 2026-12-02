@@ -24,6 +24,8 @@
 ```bash
 git switch -c m01 origin/m01-start
 #   урок → задания → pytest tests/unit → чек-лист урока
+git add assistant                # коммитьте по ходу работы
+git commit -m "Модуль 1"
 git push -u origin m01            # пулл-реквест m01 → m01-start в вашем форке; автопроверка зелёная, тогда Merge
 ```
 
@@ -64,9 +66,9 @@ git push -u origin m01            # пулл-реквест m01 → m01-start в
 
 1. При создании форка снимите галочку «Copy the … branch only». Иначе в форк попадёт одна ветка из всех.
 2. На вкладке Actions нажмите «I understand my workflows, go ahead and enable them». Без этого e2e не запустится, и агенту нечего будет разбирать. Автопроверка PR тоже не запустится, причём без ошибки. Если открыли PR раньше, чем включили Actions, закройте его и откройте снова (Close pull request, затем Reopen).
-3. Settings → General → Features: включите Issues. С ними работает `issues_agent` из модуля 2.
+3. В настройках форка (вкладка Settings на странице репозитория) → General → Features: включите Issues. С ними работает `issues_agent` из модуля 2.
 
-Токен нужен fine-grained (Settings → Developer settings → Personal access tokens → Fine-grained tokens), с доступом только к форку. Права растут по модулям, но можно сразу выдать их на весь курс:
+Токен нужен fine-grained (настройки аккаунта (аватар справа вверху → Settings) → Developer settings → Personal access tokens → Fine-grained tokens), с доступом только к форку. Это токен для агентов, он живёт в `.env`. Git им не пользуется: как git входит в GitHub, сказано в разделе «Окружение». Права растут по модулям, но можно сразу выдать их на весь курс:
 
 | Модули | Права токена |
 |---|---|
@@ -82,7 +84,7 @@ git push -u origin m01            # пулл-реквест m01 → m01-start в
 
 ### Быстрый путь: GitHub Codespaces
 
-Codespaces открывает окружение курса прямо в браузере. Python 3.12, Node.js 24 и Docker там уже стоят, а ни проверка сертификатов Windows, ни WSL не нужны. Откройте форк на GitHub и нажмите Code → Codespaces → Create codespace on `<ветка>`. Codespace при создании сам выполнит `pip install -e ".[dev]" -c constraints.txt` и создаст `.env` из `.env.example`, если его ещё нет. Описание окружения лежит в `.devcontainer/devcontainer.json`. Дальше заполните `.env`, как в разделе «Окружение» ниже. Порт 8080 Codespaces пробрасывает сам: `adk web` откроется по ссылке на вкладке Ports.
+Codespaces открывает окружение курса прямо в браузере. Python 3.12, Node.js 24 и Docker там уже стоят, а ни проверка сертификатов Windows, ни WSL не нужны. Откройте форк на GitHub и нажмите Code → Codespaces → Create codespace on `m01-start`; ветку `m01` вы заведёте уже в нём, командой из начала README. Codespace при создании сам выполнит `pip install -e ".[dev]" -c constraints.txt` и создаст `.env` из `.env.example`, если его ещё нет. Описание окружения лежит в `.devcontainer/devcontainer.json`. Дальше заполните `.env`, как в разделе «Окружение» ниже. Виртуальное окружение и `pip install` из того раздела в Codespaces пропустите: зависимости уже стоят в системном Python. Порт 8080 Codespaces пробрасывает сам: `adk web` откроется по ссылке на вкладке Ports.
 
 Одна особенность. Codespaces задаёт в терминале свою переменную `GITHUB_TOKEN`, токен самого Codespace. `adk web` читает `.env` поверх окружения, поэтому ему это не мешает. А `uvicorn --env-file .env` и `scripts/doctor.py` берут значение из окружения, и токен Codespace перекроет ваш. Запускайте их так: `env -u GITHUB_TOKEN python scripts/doctor.py` и `env -u GITHUB_TOKEN uvicorn --env-file .env assistant.app:app --port 8080`. Хватит ли для модуля 1 самого токена Codespace, мы не проверяли: выпустите свой, как в разделе «Форк и токен GitHub».
 
@@ -104,7 +106,9 @@ pytest tests/unit                  # на заготовке красный: т�
 adk web --port 8080 assistant/agents   # чат с агентами на :8080
 ```
 
-Что вписать в `.env`, описано в разделах о токене GitHub и ключе Claude выше. Каждый вопрос в `adk web` идёт к настоящей модели и стоит токенов. До заданий агент умеет только перечислить прогоны, а вопрос о причине падения закончится трейсбеком: так и должно быть, урок разбирает почему.
+Что вписать в `.env`, описано в разделах о токене GitHub и ключе Claude выше. Каждый вопрос в `adk web` идёт к настоящей модели и стоит токенов. До заданий агент умеет только перечислить прогоны, а вопрос о причине падения закончится трейсбеком: так и должно быть, урок разбирает почему. Если в `.env` выбрана модель не Claude, до задания 1 `AGENT_MODEL` не действует: заготовка `model_name` всегда отдаёт `claude-haiku-5-5`, и без `ANTHROPIC_API_KEY` `adk web` упадёт. На другой модели запускайте его после задания 1.
+
+При `git push` git спросит, кто вы. На Windows Git Credential Manager откроет вход через браузер. В WSL, Linux и macOS выполните `gh auth login` ([GitHub CLI](https://cli.github.com/) настроит git сам) или подключите SSH-ключ. Токен из `.env` для git не годится: у него только Contents: read, и `git push` получит 403.
 
 `-c constraints.txt` ставит ровно те версии библиотек, на которых курс проверен. `pyproject.toml` задаёт диапазоны, и без `constraints.txt` два студента в разные дни получили бы разные версии Anthropic SDK, а с ними и разное поведение.
 
@@ -112,7 +116,7 @@ adk web --port 8080 assistant/agents   # чат с агентами на :8080
 
 `scripts/doctor.py` ничего не меняет и не тратит токены. Он проверяет Python, Docker и Node.js, а также установлены ли все зависимости из `pyproject.toml`, заполнен ли `.env`, принят ли ключ Claude, видит ли токен форк и включены ли в форке Actions и Issues. На каждую проблему он выводит строку «НЕТ» и пишет, что сделать. То, что понадобится позже, он отмечает знаком «!» и номером модуля: например, Docker нужен с модуля 3, Issues с модуля 2, автотесты с модуля 4. До этого модуля такие строки можно оставить.
 
-Если doctor пишет, что Python не читает сертификаты системы (например, `[ASN1] nested asn1 error` или `cadata does not contain a certificate`), в хранилище сертификатов Windows лежит сертификат, который Python не может разобрать. Такие ставят, например, программы для электронной подписи и корпоративные прокси. Python на Windows читает это хранилище при каждом HTTPS-соединении, а ADK обращается к хранилищу уже при импорте, поэтому падают даже тесты без сети. `SSL_CERT_FILE` не помогает. Проходите курс в WSL 2: Python в Linux хранилище Windows не читает. Клонируйте форк в домашнюю папку WSL (`~`): папки Windows видны в WSL как `/mnt/c/...` через медленную файловую систему, и `pip install` там может идти десятки минут.
+Если doctor пишет, что Python не читает сертификаты системы (например, `[ASN1] nested asn1 error` или `cadata does not contain a certificate`), в хранилище сертификатов Windows лежит сертификат, который Python не может разобрать. Такие ставят, например, программы для электронной подписи и корпоративные прокси. Python на Windows читает это хранилище при каждом HTTPS-соединении, а ADK обращается к хранилищу уже при импорте, поэтому падают даже тесты без сети. `SSL_CERT_FILE` не помогает. Проходите курс в WSL 2: Python в Linux хранилище Windows не читает. Клонируйте форк в домашнюю папку WSL (`~`): папки Windows видны в WSL как `/mnt/c/...` через медленную файловую систему, и `pip install` там может идти десятки минут. В свежей Ubuntu нет команды `python` и модуля venv: поставьте их командой `sudo apt update`, затем `sudo apt install -y python3-venv python3-pip python-is-python3`.
 
 ## Что внутри
 
