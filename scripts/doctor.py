@@ -48,7 +48,7 @@ def run(*cmd: str) -> str | None:
 
 def read_env() -> dict[str, str]:
     env = {}
-    for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
+    for line in (ROOT / ".env").read_text(encoding="utf-8-sig").splitlines():  # -sig: Notepad and PowerShell 5.1 write a BOM
         key, sep, value = line.partition("=")
         if sep and not key.strip().startswith("#"):
             env[key.strip()] = value.split(" #")[0].strip().strip('"').strip("'")
@@ -103,7 +103,8 @@ def check_tools() -> None:
     if (ROOT / "autotests" / "node_modules" / "@playwright" / "test").exists():
         ok("зависимости автотестов установлены")
     else:
-        warn("автотесты не установлены, они нужны с модуля 4: cd autotests && npm ci && npx playwright install chromium && cd ..")
+        warn("автотесты не установлены, они нужны с модуля 4: в папке autotests выполните npm ci, "
+             "затем npx playwright install chromium")
 
 
 def missing_packages() -> list[str]:
@@ -153,10 +154,20 @@ def check_model(env: dict[str, str]) -> None:
         if model.startswith("ollama/") and "ollama.com" in env.get("OLLAMA_BASE_URL", ""):
             need["ollama/"] = "OLLAMA_API_KEY"  # Ollama Cloud; a local Ollama takes no key
         key = next((v for k, v in need.items() if model.startswith(k)), None)
-        if key and not env.get(key):
+        if not model.startswith(("gemini-", "deepseek/", "ollama/", "openai/")):
+            fail(f"AGENT_MODEL={model}: не знаю такого провайдера. Имя начинается с claude-, gemini-, "
+                 "deepseek/, ollama/ или openai/ (docs/models.md)")
+        elif model.startswith("ollama/") and env.get("OLLAMA_API_KEY") and not env.get("OLLAMA_BASE_URL"):
+            fail("задан OLLAMA_API_KEY, но OLLAMA_BASE_URL пуст: запросы уйдут на локальную Ollama. "
+                 "Для Ollama Cloud OLLAMA_BASE_URL=https://ollama.com/v1")
+        elif key and not env.get(key):
             fail(f"AGENT_MODEL={model}, но {key} пуст")
         else:
             ok(f"AGENT_MODEL={model}: ключ этого провайдера не проверяю (docs/models.md)")
+        config = (ROOT / "assistant/shared/config.py").read_text(encoding="utf-8")
+        if "TODO М1.1" in config:
+            warn("до задания 1 модуля 1 AGENT_MODEL не действует: заготовка model_name отдаёт Claude, "
+                 "и adk web без ANTHROPIC_API_KEY упадёт")
         return
     if not env.get("ANTHROPIC_API_KEY"):
         fail("ANTHROPIC_API_KEY пуст (README, «Ключ Claude»)")
@@ -234,6 +245,7 @@ def check_github(env: dict[str, str]) -> None:
 def main() -> None:
     # Git Bash on a Windows that is not in UTF-8 mode gives Python an ANSI stdout: Cyrillic would crash.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     check_tools()
     if not (ROOT / ".env").exists():
         print("Настройки")
