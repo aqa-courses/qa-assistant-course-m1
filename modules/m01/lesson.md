@@ -457,7 +457,7 @@ uvicorn --env-file .env assistant.app:app --port 8080
 
 `RunConfig` (класс `google.adk.agents.RunConfig`) хранит настройки одного запуска `Runner`. В ADK 2.x в нём появилось поле `tool_thread_pool_config`: с ним синхронные инструменты уходят в пул потоков сами. Хорошая новость, но прежде чем на неё положиться, выясните, кто создаёт `RunConfig`, когда запрос приходит через `get_fast_api_app`. Через него работают и `adk web`, и наше приложение. Это вопрос из домашнего задания, ответ ищите в исходниках ADK. Урок шире ADK: встроенная защита работает, только если её включили там, где выполняется ваш код.
 
-Исходники ADK лежат в виртуальном окружении курса: `.venv/Lib/site-packages/google/adk` на Windows, `.venv/lib/python3.X/site-packages/google/adk` на Linux и macOS (на месте `3.X` стоит ваша версия Python). Начать удобно с `get_fast_api_app` в `cli/fast_api.py`, дальше идите по импортам: обработчики `/run` и `/run_sse` лежат в `cli/api_server.py`.
+Исходники ADK лежат в виртуальном окружении курса: `.venv/Lib/site-packages/google/adk` на Windows, `.venv/lib/python3.X/site-packages/google/adk` на Linux и macOS (на месте `3.X` стоит ваша версия Python). Где они у вас, покажет `python -c "import google.adk, os; print(os.path.dirname(google.adk.__file__))"`: так их найти и в Codespaces, где библиотеки стоят без `.venv`. Начать удобно с `get_fast_api_app` в `cli/fast_api.py`, дальше идите по импортам: обработчики `/run` и `/run_sse` лежат в `cli/api_server.py`.
 
 ### Как это ловит тест
 
