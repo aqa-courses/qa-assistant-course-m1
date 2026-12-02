@@ -95,7 +95,7 @@ def check_tools() -> None:
         warn("Docker не установлен или не запущен: он нужен с модуля 3, для стенда (Docker Desktop должен работать)")
     node = run("node", "--version")
     if not node:
-        fail("Node.js не найден: нужен 24 (автотесты, а с модуля 3 и браузер для агента)")
+        warn("Node.js не найден: он нужен с модуля 3, для браузера агента, и с модуля 4, для автотестов (нужна версия 24)")
     elif int(node.lstrip("v").split(".")[0]) < 24:
         warn(f"Node.js {node}: курс проверен на 24")
     else:
